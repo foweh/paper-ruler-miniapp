@@ -2,9 +2,18 @@
   "description": "论文尺 · 学位论文格式体检",
   "packOptions": {
     "ignore": [
-      { "type": "folder", "value": "server" },
-      { "type": "folder", "value": "docs" },
-      { "type": "folder", "value": "node_modules" }
+      {
+        "type": "folder",
+        "value": "server"
+      },
+      {
+        "type": "folder",
+        "value": "docs"
+      },
+      {
+        "type": "folder",
+        "value": "node_modules"
+      }
     ]
   },
   "setting": {
@@ -14,13 +23,42 @@
     "postcss": true,
     "minified": true,
     "coverView": true,
+    "autoAudits": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "compileHotReLoad": false,
+    "lazyloadPlaceholderEnable": false,
+    "preloadBackgroundData": false,
     "showShadowRootInWxmlPanel": true,
-    "compileHotReLoad": true
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "disableUseStrict": false,
+    "ignoreUploadUnusedFiles": true,
+    "ignoreDevUnusedFiles": false,
+    "swc": false,
+    "skylineRenderEnable": false,
+    "useGlassEaselForWxml": false,
+    "bigPackageSizeSupport": true,
+    "compileWorklet": false,
+    "useApiHook": true,
+    "checkInvalidKey": true,
+    "useStaticServer": false,
+    "useLanDebug": false,
+    "showES6CompileOption": false,
+    "useCompilerPlugins": [],
+    "donotShowIOSDateFormat": false,
+    "scriptsEnable": false
   },
   "compileType": "miniprogram",
   "libVersion": "3.7.0",
   "appid": "wx60a5c23d24e10401",
   "projectname": "paper-ruler",
   "miniprogramRoot": "miniprogram/",
-  "condition": {}
+  "condition": {},
+  "simulatorPluginLibVersion": {
+    "wxext14566970e7e9f62": "2.27.3"
+  },
+  "projectArchitecture": "multiPlatform"
 }

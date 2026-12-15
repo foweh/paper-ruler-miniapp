@@ -18,3 +18,9 @@ docs/report-arg.json
 docs/fixed.docx
 docs/evt.json
 server/test/fixtures/api-fixed.docx
+*.keystore
+*.jks
+signing/
+output/
+*.apk
+*.aab

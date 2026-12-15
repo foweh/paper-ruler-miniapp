@@ -1,0 +1,17 @@
+{
+  "miniVersion": "v2",
+  "name": "论文尺",
+  "version": "1.0.0",
+  "versionCode": 100,
+  "mini-android": {
+    "sdkVersion": "1.5.2",
+    "icons": {
+      "hdpi": "build/icons/icon-72.png",
+      "xhdpi": "build/icons/icon-96.png",
+      "xxhdpi": "build/icons/icon-144.png",
+      "xxxhdpi": "build/icons/icon-192.png"
+    }
+  },
+  "miniModuleId": "wxceed172e6c40b8d8",
+  "description": "论文尺 · 学位论文格式体检"
+}

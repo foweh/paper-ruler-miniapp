@@ -109,10 +109,25 @@ POST /api/check（故意排错.docx，中南大学，action=fix）
 | 会员开通 | 永久买断/单月分别激活 | 100 次/日、200 次/日，`isMember=true`；按钮与文案一致 |
 | 修复版下载 | 新报告点击下载 | `wx.downloadFile` 200，`wx.openDocument` 无 console error |
 
-### 4.3 仍有限制
+### 4.3 APK 构建与静态校验
+
+| 检查 | 命令/方式 | 结果 |
+| --- | --- | --- |
+| 构建 | `cli build-apk --project H:\paper-ruler-final ...` | success，产物 49.3 MB |
+| 包信息 | `aapt2 dump badging` | `com.tencent.weauth` / 1.0.0 / 100 / minSdk 21 / targetSdk 29 |
+| 应用名 | `aapt2 dump badging` | `application-label:论文尺` |
+| 启动入口 | `aapt2 dump badging` | `com.tencent.weauth.ui.MainActivity` |
+| ABI | APK `lib/` | `arm64-v8a` |
+| 签名 | `keytool -printcert -jarfile` | 自有证书，SHA256 `51:47:77:96:...:48` |
+
+`Builder destroyed` 的复现与修复见 `docs/apk-build.md`；根因是 `project.config.json` 的 `setting` 缺项导致构建器在 `copy-packages` 阶段被重建。
+
+### 4.4 仍有限制
 
 - 真实文件选择弹窗仍需人工在模拟器点选；自动化用 `wx.getFileSystemManager()` 写入临时文件替代，接口与页面逻辑一致。
 - 真机弱网、系统权限拒绝未做多机型矩阵；当前只覆盖本机模拟器断网。
+- APK 只含 `arm64-v8a`，当前 x86_64 模拟器无法安装；需要在 arm64 真机上补安装/启动验证。
+- APK 包名是平台测试包 `com.tencent.weauth`；上架前必须在微信开放平台绑定自有 Android 移动应用，换成自有包名。
 - 微信支付未接商户号，会员为内测 0 元开通，不构成真实支付关系。
 - 服务端单实例、临时目录存储；服务重启后旧修复版链接失效，报告页已给「重新体检」恢复入口。
 

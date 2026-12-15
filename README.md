@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/foweh/paper-ruler-miniapp/actions/workflows/ci.yml/badge.svg)](https://github.com/foweh/paper-ruler-miniapp/actions/workflows/ci.yml)
 
-一个只做「论文格式体检」的微信小程序：选学校 → 传 `.docx` → 拿到逐项偏差、修复建议和可下载的修复版。
+一个只做「论文格式体检」的微信小程序，同时已打通 Android 多端 APK 构建：选学校 → 传 `.docx` → 拿到逐项偏差、修复建议和可下载的修复版。
 
 不做 AI 代写，不做降重，不做深度合成。只使用学校公开规范里的页边距、字号、行距、标题层级等事实性参数。
 
@@ -14,6 +14,7 @@
 - 一键生成修复版 `.docx`：修复页面边距、纸张 A4、正文字体/字号/行距；标题、页眉页码、目录明确提示人工确认。
 - 额度体系：免费 3 次/日；使用调查 +3；问题反馈 +3；19.9 永久买断 100 次/日；9.9 单月 200 次/日。
 - 体检记录保存在本机，服务端只暂存修复版 30 分钟，不保存原文件。
+- 已打通微信开发者工具「多端应用」云构建，可产出签名 APK；构建说明见 `docs/apk-build.md`。
 
 ## 快速开始
 
@@ -33,6 +34,18 @@ npm run verify     # lint + test
 3. 模拟器里打开 `pages/home/index`。本机调试后端用 `http://127.0.0.1:8090`。
 4. 真机预览时，在「我的 → 接口设置」把地址改成电脑局域网 IP，例如 `http://192.168.1.10:8090`，并确保手机和电脑同一网络、防火墙放行 8090。
 
+构建 Android APK：
+
+```powershell
+$env:PAPER_RULER_KEYSTORE = "H:\paper-ruler-signing\paper-ruler.keystore"
+$env:PAPER_RULER_KEY_ALIAS  = "paperruler"
+$env:PAPER_RULER_KEY_PASS   = "<key password>"
+$env:PAPER_RULER_STORE_PASS = "<store password>"
+pwsh -File .\scripts\build-apk.ps1
+```
+
+`project.config.json` 的 `setting` 必须保留完整键位，否则开发者工具会在 `copy-packages` 阶段报 `Builder destroyed`。完整原因和包名限制见 `docs/apk-build.md`。
+
 > 当前 `appid` 使用用户已有小程序 AppID 做模拟器调试。正式发布前要换成论文尺自己的 AppID；`touristappid` 不能被 `open_project_window` 识别。
 
 ## 文件地图
@@ -41,15 +54,22 @@ npm run verify     # lint + test
 paper-ruler-miniapp/
 ├─ .github/workflows/ci.yml       # GitHub Actions：npm ci + verify
 ├─ package.json                  # 依赖、start/test/lint/verify
-├─ project.config.json           # 微信开发者工具项目配置
+├─ project.config.json           # 微信开发者工具项目配置（含多端构建必需 setting）
+├─ project.miniapp.json          # 多端应用名称、版本、Android 图标
+├─ app.miniapp.json              # 多端身份服务配置
+├─ build/icons/                  # Android 72/96/144/192/512/1024 图标
+├─ miniapp/                      # 多端构建生成的 i18nInfo.json
+├─ output/                       # 本地 APK 产物，不提交
 ├─ README.md
 ├─ LICENSE                       # MIT
 ├─ docs/
 │  ├─ PRD.md                     # 产品需求、边界、验收口径
 │  ├─ architecture.md            # 架构、数据流、API、错误码
+│  ├─ apk-build.md               # 多端 APK 构建、Builder destroyed 原因、包名限制
 │  └─ test.md                    # 自动化与手工测试记录
 ├─ scripts/
 │  ├─ lint.js                    # 轻量门禁：语法/JSON/页面文件/密钥扫描
+│  ├─ build-apk.ps1              # 多端 APK 一键构建（证书走环境变量）
 │  └─ auto-github.ps1            # 本地哈希变化后自动提交 GitHub（可选）
 ├─ server/
 │  ├─ data/schools.json          # 138 校规则（唯一数据源）
@@ -126,6 +146,10 @@ sequenceDiagram
 
 ## 本次变更（2026-12-15）
 
+- 打通微信开发者工具多端应用构建：已产出 `论文尺 1.0.0` 签名 APK，包名 `com.tencent.weauth`（平台测试包名），ABI `arm64-v8a`。
+- 定位并修复 `copy-packages` 阶段的 `Builder destroyed`：根因是 `project.config.json` 的 `setting` 缺项，DevTools 在构建中重建 builder；已补全 `ignoreUploadUnusedFiles`、`swc`、`compileHotReLoad` 等键。
+- 新增 `scripts/build-apk.ps1` 和 `docs/apk-build.md`，证书密码只走环境变量，不写入仓库。
+- 补充多端配置：`project.miniapp.json`、`app.miniapp.json`、Android 图标、`miniapp/*/i18nInfo.json`。
 - 报告页、学校详情页补完整空态：记录过期或学校不存在时不再白屏，直接给「重新体检 / 回学校库 / 回首页」。
 - 修复上传中文文件名乱码：兼容 multipart 里被按 latin1 解码的 UTF-8 文件名，报告与修复版下载名都正常显示。
 - 体检失败统一成用户能看懂的文案；原始 `wx.uploadFile` 错误写入本机异常记录，方便复现。
@@ -152,7 +176,7 @@ sequenceDiagram
 最近一次结果：
 
 ```text
-npm run verify → lint ok（66 files / 8 pages）+ 14 passed / 0 failed
+npm run verify → lint ok（83 files / 8 pages）+ 14 passed / 0 failed
 ```
 
 覆盖：
@@ -170,6 +194,8 @@ npm run verify → lint ok（66 files / 8 pages）+ 14 passed / 0 failed
 ## 已知限制
 
 - 微信支付未接入：会员按钮是「内测开通会员」，0 元、不扣款；正式收款需要商户号和后端订单。
+- APK 当前使用 `com.tencent.weauth` 测试包名。要上架应用商店，必须在微信开放平台创建 Android 移动应用并绑定到多端应用，才能换成自有包名；具体步骤见 `docs/apk-build.md`。
+- APK 只含 `arm64-v8a`，x86_64 模拟器无法安装；真机验证需要 arm64 Android 手机。
 - 服务端是本机 Node 服务，未做多实例部署、对象存储、任务队列；修复版只存 30 分钟，服务端重启后旧下载链接会失效。
 - 学校规则里有少量噪声（如个别学校正文字号疑似混入标题字号），当前只标记 warning，不直接剔除。
 - 页面级回归用微信开发者工具自动化覆盖了 8 个页面、空态、断网、重复点击和调查/会员流程；尚未接入 CI 跑真机 E2E。
