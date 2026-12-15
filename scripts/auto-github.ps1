@@ -129,15 +129,19 @@ function Get-GitBlobBytes {
   $psi = New-Object System.Diagnostics.ProcessStartInfo
   $psi.FileName = $GitExe
   $psi.Arguments = "cat-file blob $Sha"
+  $psi.WorkingDirectory = $RepoPath
   $psi.RedirectStandardOutput = $true
   $psi.RedirectStandardError = $true
   $psi.UseShellExecute = $false
   $psi.CreateNoWindow = $true
   $process = [System.Diagnostics.Process]::Start($psi)
   $memory = New-Object System.IO.MemoryStream
-  $process.StandardOutput.BaseStream.CopyTo($memory)
-  $stderr = $process.StandardError.ReadToEnd()
+  # 必须并发读 stdout/stderr，否则 stderr 写满管道后 git 会阻塞，父进程等 stdout 也一起卡死。
+  $copyTask = $process.StandardOutput.BaseStream.CopyToAsync($memory)
+  $stderrTask = $process.StandardError.ReadToEndAsync()
   $process.WaitForExit()
+  $copyTask.Wait()
+  $stderr = $stderrTask.Result
   if ($process.ExitCode -ne 0) {
     throw "git cat-file 失败：$Sha $stderr"
   }
@@ -150,19 +154,24 @@ function Invoke-GitUtf8 {
   $psi = New-Object System.Diagnostics.ProcessStartInfo
   $psi.FileName = $GitExe
   $psi.Arguments = ($GitArgs -join ' ')
+  $psi.WorkingDirectory = $RepoPath
   $psi.RedirectStandardOutput = $true
   $psi.RedirectStandardError = $true
+  $psi.StandardOutputEncoding = [Text.Encoding]::UTF8
+  $psi.StandardErrorEncoding = [Text.Encoding]::UTF8
   $psi.UseShellExecute = $false
   $psi.CreateNoWindow = $true
   $process = [System.Diagnostics.Process]::Start($psi)
-  $memory = New-Object System.IO.MemoryStream
-  $process.StandardOutput.BaseStream.CopyTo($memory)
-  $stderr = $process.StandardError.ReadToEnd()
+  # 并发读两个流：git 的 CRLF 警告会持续写 stderr，串行读会死锁。
+  $stdoutTask = $process.StandardOutput.ReadToEndAsync()
+  $stderrTask = $process.StandardError.ReadToEndAsync()
   $process.WaitForExit()
+  $stdout = $stdoutTask.Result
+  $stderr = $stderrTask.Result
   if ($process.ExitCode -ne 0) {
     throw "git $($GitArgs -join ' ') 失败：$stderr"
   }
-  return [Text.Encoding]::UTF8.GetString($memory.ToArray())
+  return $stdout
 }
 
 function Assert-NoSecrets {
@@ -318,7 +327,13 @@ try {
 
   $remoteHead = $ref.object.sha
   if ($state -and $state.remoteCommit -and $remoteHead -ne $state.remoteCommit) {
-    throw "远程 main 已被别处修改（期望 $($state.remoteCommit.Substring(0,8))，实际 $($remoteHead.Substring(0,8))），已停止，避免覆盖。"
+    # 远程可能被手动 push 过。只要远程提交已经在本地历史里，就可以安全继续；
+    # 只有远程出现本地没有的提交时才停下，避免覆盖别人的改动。
+    & $GitExe merge-base --is-ancestor $remoteHead HEAD 2>$null
+    if ($LASTEXITCODE -ne 0) {
+      throw "远程 main 已被别处修改（期望 $($state.remoteCommit.Substring(0,8))，实际 $($remoteHead.Substring(0,8))），且本地不包含该提交，已停止，避免覆盖。"
+    }
+    Write-Log "远程 main 已前进到 $($remoteHead.Substring(0,8))，本地已包含该提交，继续同步。"
   }
 
   $remoteCommit = Invoke-GitHub -Method GET -Path "/git/commits/$remoteHead"
