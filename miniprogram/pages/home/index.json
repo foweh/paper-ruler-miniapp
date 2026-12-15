@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "论文尺",
+  "usingComponents": {
+    "tabbar": "/components/tabbar/index"
+  }
+}

@@ -1,0 +1,110 @@
+<view class="page page--detail member-page">
+  <view class="member-head">
+    <text class="eyebrow">MEMBERSHIP</text>
+    <view class="member-head__title serif">把额度，花在改稿上。</view>
+    <view class="member-head__sub">不卖模板，不卖代写。只把体检和修复做得更耐用。</view>
+  </view>
+
+  <view wx:if="{{quota.isMember}}" class="current card">
+    <view class="current__label">当前权益</view>
+    <view class="current__name">{{planLabel}}</view>
+    <view class="current__desc">每天 {{quota.limit}} 次 · 今日剩余 {{quota.remaining}} 次</view>
+    <view class="current__bar">
+      <view class="current__fill" style="width: {{quota.limit ? (quota.remaining / quota.limit * 100) : 0}}%"></view>
+    </view>
+  </view>
+
+  <view class="plans">
+    <view
+      wx:for="{{plans}}"
+      wx:key="id"
+      class="plan card {{selected === item.id ? 'plan--selected' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="choosePlan"
+    >
+      <view class="plan__top">
+        <view>
+          <view class="plan__name">{{item.name}}</view>
+          <view class="plan__desc">{{item.desc}}</view>
+        </view>
+        <view class="plan__tag">{{item.tag}}</view>
+      </view>
+      <view class="plan__price-row">
+        <text class="plan__currency">¥</text>
+        <text class="plan__price">{{item.price}}</text>
+        <text class="plan__unit">/ {{item.unit}}</text>
+      </view>
+      <view class="plan__daily">每天 {{item.daily}} 次体检 · 修复版不限次下载</view>
+      <view class="plan__features">
+        <view wx:for="{{item.features}}" wx:key="*this" class="plan__feature">
+          <text class="plan__check">✓</text>
+          <text>{{item}}</text>
+        </view>
+      </view>
+      <view wx:if="{{selected === item.id}}" class="plan__selected">已选</view>
+    </view>
+  </view>
+
+  <button class="btn btn--red member-cta" bindtap="activateSelected">{{quota.isMember ? '当前已是会员' : '内测开通会员'}}</button>
+  <view class="member-cta__note">内测阶段 0 元开通，不产生扣款；权益只保存在本机。正式上线后接入微信支付。</view>
+
+  <view class="section-head">
+    <text class="section-title">额度怎么算</text>
+  </view>
+
+  <view class="rules card">
+    <view class="rule-line">
+      <text class="rule-line__label">免费版</text>
+      <text class="rule-line__value">每天 3 次</text>
+    </view>
+    <view class="rule-line">
+      <text class="rule-line__label">使用调查</text>
+      <text class="rule-line__value">+3 次，每天一次</text>
+    </view>
+    <view class="rule-line">
+      <text class="rule-line__label">问题反馈</text>
+      <text class="rule-line__value">+3 次，每天一次</text>
+    </view>
+    <view class="rule-line">
+      <text class="rule-line__label">会员额度</text>
+      <text class="rule-line__value">固定，不叠加奖励</text>
+    </view>
+    <view class="rule-line">
+      <text class="rule-line__label">失败退还</text>
+      <text class="rule-line__value">服务失败自动退回</text>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <text class="section-title">为什么收费</text>
+  </view>
+
+  <view class="why card">
+    <view class="why__item">
+      <text class="why__num">01</text>
+      <view>
+        <view class="why__title">Word 解析要跑服务端</view>
+        <view class="why__desc">docx 解包、样式读取、逐项比对不是纯前端能稳定完成的。</view>
+      </view>
+    </view>
+    <view class="why__item">
+      <text class="why__num">02</text>
+      <view>
+        <view class="why__title">规则库要持续维护</view>
+        <view class="why__desc">学校每年改模板，参数要复核、要标缺口，不能拿旧数据糊弄。</view>
+      </view>
+    </view>
+    <view class="why__item">
+      <text class="why__num">03</text>
+      <view>
+        <view class="why__title">不靠卖模板赚钱</view>
+        <view class="why__desc">学校模板不打包、不分发；收费只针对体检和修复服务。</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="footer-note">
+    当前为作品集内测版，不构成真实支付关系。<br />
+    个人主体小程序如需正式收款，需另行接入微信支付商户号。
+  </view>
+</view>

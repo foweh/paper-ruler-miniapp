@@ -1,0 +1,6 @@
+{
+  "desc": "论文尺页面索引",
+  "rules": [
+    { "action": "allow", "page": "*" }
+  ]
+}

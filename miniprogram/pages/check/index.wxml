@@ -1,0 +1,131 @@
+<view class="page page--detail check-page">
+  <view class="check-head">
+    <text class="eyebrow">FORMAT CHECK</text>
+    <view class="check-head__title serif">交之前，再量一遍。</view>
+    <view class="check-head__sub">选学校、传 Word，逐项比对。原文件不保存，修复版 30 分钟后自动删除。</view>
+  </view>
+
+  <view class="steps">
+    <view class="step">
+      <text class="step__num">01</text>
+      <text class="step__label">选学校</text>
+    </view>
+    <view class="step__line"></view>
+    <view class="step">
+      <text class="step__num">02</text>
+      <text class="step__label">传 Word</text>
+    </view>
+    <view class="step__line"></view>
+    <view class="step">
+      <text class="step__num">03</text>
+      <text class="step__label">拿报告</text>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <text class="section-title">1. 选择学校</text>
+    <text wx:if="{{school}}" class="section-link" bindtap="chooseSchool">更换 ›</text>
+  </view>
+
+  <view wx:if="{{school}}" class="school-picked card" bindtap="chooseSchool">
+    <view class="grow">
+      <view class="row">
+        <text class="school-picked__name">{{school.name}}</text>
+        <text class="pill pill--{{confidence.tone}} school-picked__pill">{{confidence.label}}</text>
+      </view>
+      <view class="school-picked__meta">{{schoolMeta.margin}}</view>
+      <view class="school-picked__meta">{{schoolMeta.body}}</view>
+    </view>
+    <text class="school-picked__arrow">›</text>
+  </view>
+
+  <view wx:else class="school-pick card" bindtap="chooseSchool">
+    <view class="school-pick__icon">＋</view>
+    <view class="grow">
+      <view class="school-pick__title">先选一所学校</view>
+      <view class="school-pick__desc">从 138 所高校里选，找不到也可以直接搜。</view>
+    </view>
+    <text class="school-picked__arrow">›</text>
+  </view>
+
+  <view class="section-head">
+    <text class="section-title">2. 上传论文</text>
+    <text class="small muted">.docx / 15MB 以内</text>
+  </view>
+
+  <view wx:if="{{!file}}" class="upload card" bindtap="chooseFile">
+    <view class="upload__icon">↑</view>
+    <view class="upload__title">从聊天记录里选 .docx</view>
+    <view class="upload__desc">微信聊天里的文件、电脑上的 Word 都可以。只读取版面，不入库。</view>
+    <view class="upload__hint">选择文件</view>
+  </view>
+
+  <view wx:else class="file-card card">
+    <view class="file-card__icon">W</view>
+    <view class="grow">
+      <view class="file-card__name">{{file.name}}</view>
+      <view class="file-card__meta">{{fileSizeText}} · 已就绪</view>
+    </view>
+    <view class="file-card__remove" bindtap="removeFile">×</view>
+  </view>
+
+  <view class="fix-toggle card">
+    <view class="grow">
+      <view class="fix-toggle__title">同时生成修复版</view>
+      <view class="fix-toggle__desc">自动改页面边距、纸张、正文字体/字号/行距；标题和页眉会列在报告里让你确认。</view>
+    </view>
+    <switch checked="{{withFix}}" color="#B23A2B" bindchange="onFixChange" />
+  </view>
+
+  <view wx:if="{{quota}}" class="quota-box card">
+    <view class="row--between">
+      <view>
+        <view class="quota-box__label">今日额度</view>
+        <view class="quota-box__value">{{quota.remaining}} <text class="quota-box__total">/ {{quota.limit}} 次</text></view>
+      </view>
+      <view class="quota-box__plan">{{quota.plan.name}}</view>
+    </view>
+    <view class="quota-box__track">
+      <view class="quota-box__fill" style="width: {{quota.limit ? (quota.remaining / quota.limit * 100) : 0}}%"></view>
+    </view>
+    <view class="quota-box__foot">
+      <text>免费版每天 3 次；调查 +3 次</text>
+      <text class="quota-box__link" bindtap="goMember">{{quota.isMember ? '权益' : '升级'}} ›</text>
+    </view>
+  </view>
+
+  <view wx:if="{{checking}}" class="progress-box card">
+    <view class="row--between">
+      <text class="progress-box__title">正在解包并比对规则…</text>
+      <text class="progress-box__num">{{progress}}%</text>
+    </view>
+    <view class="progress-box__track">
+      <view class="progress-box__fill" style="width: {{progress}}%"></view>
+    </view>
+    <view class="progress-box__hint">不要退出页面，通常 3–10 秒完成。</view>
+  </view>
+
+  <view wx:if="{{errorText}}" class="error-box card">
+    <text class="error-box__title">这次没有完成</text>
+    <text class="error-box__text">{{errorText}}</text>
+  </view>
+
+  <view class="sample-link" bindtap="openSample">没有文件？先看一份示例报告 ›</view>
+
+  <view class="privacy">
+    <text class="privacy__title">隐私说明</text>
+    <text class="privacy__text">文件只用于本次解析，服务端不保存原文件；修复版临时文件 30 分钟内自动删除。不会把你的论文用于训练。</text>
+  </view>
+
+  <view class="bottom-bar">
+    <view class="bottom-bar__info">
+      <text class="bottom-bar__label">{{school ? school.name : '未选学校'}}</text>
+      <text class="bottom-bar__name">{{file ? '文件已就绪' : '等待选择文件'}}</text>
+    </view>
+    <button
+      class="btn btn--red bottom-bar__btn"
+      disabled="{{checking || !school || !file}}"
+      bindtap="startCheck"
+    >{{checking ? '体检中…' : '开始体检'}}</button>
+  </view>
+</view>

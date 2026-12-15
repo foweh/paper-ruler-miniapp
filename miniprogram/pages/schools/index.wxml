@@ -1,0 +1,90 @@
+<view class="page schools-page">
+  <view class="schools-head">
+    <text class="eyebrow">RULE LIBRARY</text>
+    <view class="schools-head__title serif">先查清楚，再动笔。</view>
+    <view class="schools-head__sub">{{total}} 所高校的页边距、正文与标题规则，全部标注来源和置信度。</view>
+  </view>
+
+  <view class="schools-sticky">
+    <view class="search">
+      <view class="search__icon"></view>
+      <input
+        class="search__input"
+        value="{{query}}"
+        placeholder="输入学校名"
+        placeholder-class="search__placeholder"
+        confirm-type="search"
+        bindinput="onQuery"
+      />
+      <text wx:if="{{query}}" class="schools-clear" bindtap="clearQuery">×</text>
+    </view>
+    <scroll-view class="filters" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="filters__inner">
+        <view
+          wx:for="{{filters}}"
+          wx:key="key"
+          class="filter {{filter === item.key ? 'filter--active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="setFilter"
+        >{{item.label}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="schools-count row--between">
+    <text class="small muted">共 {{shown}} 所</text>
+    <text class="tiny muted">按校名排序</text>
+  </view>
+
+  <view wx:if="{{items.length}}" class="school-list">
+    <view
+      wx:for="{{items}}"
+      wx:key="name"
+      class="school card"
+      data-name="{{item.name}}"
+      bindtap="openSchool"
+    >
+      <view class="school__top">
+        <view class="grow">
+          <view class="school__name">{{item.name}}</view>
+          <view class="school__margin">{{item.margin}}</view>
+        </view>
+        <view class="school__right">
+          <view class="pill pill--{{item.confidenceTone}}">
+            <text class="dot dot--{{item.confidenceTone}}"></text>
+            {{item.confidenceLabel}}
+          </view>
+          <text class="school__arrow">›</text>
+        </view>
+      </view>
+      <view class="school__body">
+        <view class="school__body-item">
+          <text class="school__label">正文</text>
+          <text class="school__value">{{item.body}}</text>
+        </view>
+        <view class="school__body-item school__body-item--right">
+          <text class="school__label">行距</text>
+          <text class="school__value">{{item.line}}</text>
+        </view>
+      </view>
+      <view class="school__tags">
+        <text wx:if="{{item.hasTemplate}}" class="tag">官方模板</text>
+        <text wx:if="{{item.hasHeadings}}" class="tag">分级标题</text>
+        <text wx:if="{{item.warnings.length}}" class="tag tag--amber">有缺口</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:else class="empty card">
+    <view class="serif schools-empty__mark">?</view>
+    <view>没有找到这所学校</view>
+    <view class="small muted">换一个简称试试，比如“中南”“华科”“北航”。</view>
+  </view>
+
+  <view class="footer-note">
+    置信度不是“好不好”，而是“这条规则有多可靠”。<br />
+    高置信＝两类以上独立来源；待核验＝只有单一来源。
+  </view>
+
+  <tabbar active="schools" />
+</view>

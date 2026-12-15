@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "学校规则库",
+  "usingComponents": {
+    "tabbar": "/components/tabbar/index"
+  }
+}

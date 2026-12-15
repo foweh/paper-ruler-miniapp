@@ -1,0 +1,107 @@
+<view class="page mine-page">
+  <view class="profile card card--dark">
+    <view class="row--between">
+      <view>
+        <text class="eyebrow profile__eyebrow">MY DESK</text>
+        <view class="profile__title serif">今天也要顺利交稿。</view>
+        <view class="profile__sub">{{planLabel}} · {{expireText}}</view>
+      </view>
+      <view class="profile__seal serif">尺</view>
+    </view>
+    <view class="profile__stats">
+      <view class="profile__stat">
+        <text class="profile__num">{{quota.remaining}}</text>
+        <text class="profile__label">今日剩余</text>
+      </view>
+      <view class="profile__divider"></view>
+      <view class="profile__stat">
+        <text class="profile__num">{{quota.limit}}</text>
+        <text class="profile__label">今日上限</text>
+      </view>
+      <view class="profile__divider"></view>
+      <view class="profile__stat">
+        <text class="profile__num">{{history.length}}</text>
+        <text class="profile__label">体检记录</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="member-strip card" bindtap="goMember">
+    <view class="grow">
+      <view class="member-strip__title">{{quota.isMember ? '会员权益生效中' : '升级会员，额度更耐用'}}</view>
+      <view class="member-strip__desc">{{quota.isMember ? '感谢支持，继续按规则把格式做扎实。' : '19.9 买断每天 100 次；9.9 单月每天 200 次。'}}</view>
+    </view>
+    <view class="member-strip__cta">{{quota.isMember ? '查看' : '升级'}} ›</view>
+  </view>
+
+  <view class="section-head">
+    <text class="section-title">工具箱</text>
+  </view>
+
+  <view class="tools">
+    <view class="tool card" bindtap="goSurvey">
+      <view class="tool__glyph">?</view>
+      <view class="tool__title">使用调查</view>
+      <view class="tool__desc">{{surveyDone ? '今天已领 +3' : '1 分钟，+3 次'}}</view>
+    </view>
+    <view class="tool card" bindtap="feedback">
+      <view class="tool__glyph">!</view>
+      <view class="tool__title">问题反馈</view>
+      <view class="tool__desc">{{errorCount ? errorCount + ' 条待复盘' : '说清操作，+3 次'}}</view>
+    </view>
+    <view class="tool card" bindtap="showData">
+      <view class="tool__glyph">▤</view>
+      <view class="tool__title">数据说明</view>
+      <view class="tool__desc">138 校来源与缺口</view>
+    </view>
+    <view class="tool card" bindtap="showAbout">
+      <view class="tool__glyph">i</view>
+      <view class="tool__title">关于</view>
+      <view class="tool__desc">v{{version}} · 不做代写</view>
+    </view>
+    <view class="tool card" bindtap="showApi">
+      <view class="tool__glyph">↗</view>
+      <view class="tool__title">接口设置</view>
+      <view class="tool__desc">手机调试换地址</view>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <text class="section-title">体检记录</text>
+    <text wx:if="{{history.length}}" class="section-link" bindtap="clearHistory">清空</text>
+  </view>
+
+  <view wx:if="{{history.length}}" class="history card">
+    <view
+      wx:for="{{history}}"
+      wx:key="id"
+      class="history__item"
+      data-id="{{item.id}}"
+      bindtap="openReport"
+    >
+      <view class="history__score history__score--{{item.gradeTone}}">{{item.score}}</view>
+      <view class="grow">
+        <view class="history__school">{{item.school}}</view>
+        <view class="history__meta">{{item.dateText}} · {{item.fileName || item.title}}</view>
+      </view>
+      <view class="history__right">
+        <text class="pill pill--{{item.gradeTone}}">{{item.gradeLabel}}</text>
+        <text class="history__arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:else class="empty card">
+    <view class="serif mine-empty__mark">Aa</view>
+    <view>还没有体检记录</view>
+    <view class="small muted">回首页，选学校，传一份 Word 试试。</view>
+    <button class="btn btn--ghost btn--small mine-empty__btn" bindtap="goHome">回首页</button>
+  </view>
+
+  <view class="mine-note">
+    <text>论文尺只做格式体检，不提供代写、降重、AI 生成正文。</text>
+    <text>所有规则参数可追溯到公开来源；模板文件不随产品分发。</text>
+  </view>
+
+  <tabbar active="mine" />
+</view>

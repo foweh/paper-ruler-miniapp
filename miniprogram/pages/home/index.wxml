@@ -1,0 +1,150 @@
+<view class="page">
+  <view class="hero card card--dark">
+    <view class="hero__watermark serif">尺</view>
+    <view class="row--between">
+      <view>
+        <text class="eyebrow hero__eyebrow">PAPER RULER</text>
+        <view class="hero__title serif">论文格式，<text class="hero__accent">一次过。</text></view>
+        <view class="hero__sub">选学校，传 Word，拿到逐项偏差和可下载的修复版。</view>
+      </view>
+      <view class="hero__seal">
+        <text class="hero__seal-num">138</text>
+        <text class="hero__seal-label">校规则</text>
+      </view>
+    </view>
+    <view class="hero__actions">
+      <button class="btn btn--red hero__cta" bindtap="goCheck">
+        <text>开始体检</text>
+        <text class="hero__arrow">→</text>
+      </button>
+      <button class="btn hero__ghost" bindtap="goSchools">查学校格式</button>
+    </view>
+    <view class="hero__meta">
+      <text>2026 版规则库</text>
+      <text class="hero__meta-dot">·</text>
+      <text>不保存原文件</text>
+      <text class="hero__meta-dot">·</text>
+      <text>30 分钟自动清理</text>
+    </view>
+  </view>
+
+  <view class="stats card">
+    <view class="stats__item">
+      <text class="stats__num">{{stats.total}}</text>
+      <text class="stats__label">高校</text>
+    </view>
+    <view class="stats__line"></view>
+    <view class="stats__item">
+      <text class="stats__num">{{stats.confidence.high}}</text>
+      <text class="stats__label">高置信规则</text>
+    </view>
+    <view class="stats__line"></view>
+    <view class="stats__item">
+      <text class="stats__num">{{checkCount}}</text>
+      <text class="stats__label">项逐项检测</text>
+    </view>
+    <view class="stats__line"></view>
+    <view class="stats__item">
+      <text class="stats__num">{{stats.withTemplate}}</text>
+      <text class="stats__label">有官方模板</text>
+    </view>
+  </view>
+
+  <view class="search home-search">
+    <view class="search__icon"></view>
+    <input
+      class="search__input"
+      value="{{query}}"
+      placeholder="搜学校，比如：中南大学"
+      placeholder-class="search__placeholder"
+      confirm-type="search"
+      bindinput="onQuery"
+      bindconfirm="submitSearch"
+    />
+    <text class="home-search__go" bindtap="submitSearch">查</text>
+  </view>
+
+  <view wx:if="{{suggestions.length}}" class="suggest card">
+    <view
+      wx:for="{{suggestions}}"
+      wx:key="name"
+      class="suggest__item"
+      data-name="{{item.name}}"
+      bindtap="openSuggestion"
+    >
+      <view class="grow">
+        <view class="suggest__name">{{item.name}}</view>
+        <view class="suggest__meta">{{item.meta}}</view>
+      </view>
+      <text class="suggest__arrow">›</text>
+    </view>
+  </view>
+
+  <view class="quota-line">
+    <view class="row">
+      <text class="dot {{quota.isMember ? 'dot--amber' : ''}}"></text>
+      <text class="small strong">{{quota.plan.name}}</text>
+      <text class="small muted">今日剩余 {{quota.remaining}} / {{quota.limit}} 次</text>
+    </view>
+    <text class="quota-line__link" bindtap="goMember">{{quota.isMember ? '查看权益' : '升级额度'}} ›</text>
+  </view>
+
+  <view class="section-head">
+    <text class="section-title">从哪开始</text>
+    <text class="section-link" bindtap="goSchools">全部学校 ›</text>
+  </view>
+
+  <view class="start-grid">
+    <view class="start-card card" bindtap="goSchools">
+      <text class="start-card__index">01</text>
+      <view class="start-card__title serif">查规则</view>
+      <view class="start-card__desc">页边距、字号、行距、分级标题，一眼看清。</view>
+      <view class="start-card__cta">学校规则库 →</view>
+    </view>
+    <view class="start-card start-card--red" bindtap="goCheck">
+      <text class="start-card__index">02</text>
+      <view class="start-card__title serif">做体检</view>
+      <view class="start-card__desc">上传 .docx，逐项比对，附修复建议。</view>
+      <view class="start-card__cta">上传 Word →</view>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <text class="section-title">最近体检</text>
+    <text wx:if="{{recent.length}}" class="section-link" bindtap="goCheck">再测一次 ›</text>
+  </view>
+
+  <view wx:if="{{recent.length}}" class="recent card">
+    <view
+      wx:for="{{recent}}"
+      wx:key="id"
+      class="recent__item"
+      data-id="{{item.id}}"
+      bindtap="openRecent"
+    >
+      <view class="recent__score recent__score--{{item.gradeTone}}">{{item.score}}</view>
+      <view class="grow">
+        <view class="recent__school">{{item.school}}</view>
+        <view class="recent__meta">{{item.dateText}} · {{item.fileName || item.title}}</view>
+      </view>
+      <view class="recent__right">
+        <text class="pill pill--{{item.gradeTone}}">{{item.gradeLabel}}</text>
+        <text class="recent__arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:else class="empty card recent-empty">
+    <view class="recent-empty__mark serif">Aa</view>
+    <view class="recent-empty__title">还没有体检记录</view>
+    <view class="recent-empty__desc">先选一所学校，再上传你的论文 Word。第一次用只要 3 分钟。</view>
+    <button class="btn btn--ghost btn--small recent-empty__btn" bindtap="goCheck">去体检</button>
+  </view>
+
+  <view class="footer-note">
+    规则来自各校官方模板、LaTeX 宏包与规范原文，只使用事实性格式参数。<br />
+    不提供、不打包学校模板文件。
+  </view>
+
+  <tabbar active="home" />
+</view>

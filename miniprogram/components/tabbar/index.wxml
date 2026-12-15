@@ -1,0 +1,13 @@
+<view class="tabbar" role="navigation">
+  <view
+    wx:for="{{items}}"
+    wx:key="key"
+    class="tabbar__item {{active === item.key ? 'tabbar__item--active' : ''}}"
+    data-key="{{item.key}}"
+    data-url="{{item.url}}"
+    bindtap="go"
+  >
+    <text class="tabbar__glyph">{{item.glyph}}</text>
+    <text>{{item.label}}</text>
+  </view>
+</view>

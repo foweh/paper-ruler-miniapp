@@ -1,0 +1,45 @@
+<view class="page survey-page">
+  <view class="survey-head">
+    <text class="eyebrow">SURVEY</text>
+    <view class="survey-head__title serif">4 个问题，换 3 次体检。</view>
+    <view class="survey-head__sub">每天只能填一次。答案只保存在本机，用来决定下一步先做哪个功能。</view>
+  </view>
+
+  <view wx:if="{{submitted}}" class="done card">
+    <view class="done__mark serif">✓</view>
+    <view class="done__title">今天的调查已提交</view>
+    <view class="done__desc">奖励已经领过，明天再来。当前今日剩余 {{quota.remaining}} 次。</view>
+    <button class="btn btn--ghost btn--small done__btn" bindtap="goBack">返回</button>
+  </view>
+
+  <block wx:else>
+    <view class="survey-progress">
+      <view class="survey-progress__track">
+        <view class="survey-progress__fill" style="width: {{progress}}%"></view>
+      </view>
+      <text class="survey-progress__num">{{progress}}%</text>
+    </view>
+
+    <view wx:for="{{questions}}" wx:key="id" class="question card">
+      <view class="question__index">0{{index + 1}}</view>
+      <view class="question__title">{{item.title}}</view>
+      <view class="question__options">
+        <view
+          wx:for="{{item.options}}"
+          wx:key="*this"
+          wx:for-item="option"
+          class="option {{answers[item.id] === option ? 'option--selected' : ''}}"
+          data-q="{{item.id}}"
+          data-option="{{option}}"
+          bindtap="chooseOption"
+        >
+          <view class="option__radio"></view>
+          <text>{{option}}</text>
+        </view>
+      </view>
+    </view>
+
+    <button class="btn btn--red survey-submit" bindtap="submit">提交并领 +3 次</button>
+    <view class="survey-note">提交后今天不能再填；奖励每天一次，会员额度不叠加。</view>
+  </block>
+</view>

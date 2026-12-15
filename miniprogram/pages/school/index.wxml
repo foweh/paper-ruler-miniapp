@@ -1,0 +1,135 @@
+<view class="page page--detail school-page">
+  <block wx:if="{{school}}">
+  <view class="school-hero card card--dark">
+    <view class="row--between">
+      <view class="school-hero__badge">
+        <text class="dot dot--{{confidence.tone}}"></text>
+        <text>{{confidence.label}}</text>
+      </view>
+      <text class="school-hero__year">2026 规则库</text>
+    </view>
+    <view class="school-hero__name serif">{{school.name}}</view>
+    <view class="school-hero__desc">{{confidence.desc}} · {{school.sources.length}} 类来源 · {{school.ruleCount}} 条规则</view>
+    <view class="coverage">
+      <view wx:for="{{coverage}}" wx:key="label" class="coverage__item">
+        <view class="coverage__num">{{item.value}}<text class="coverage__unit">%</text></view>
+        <view class="coverage__label">{{item.label}}覆盖</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <text class="section-title">页面设置</text>
+    <text class="small muted">{{school.page.size || 'A4'}}</text>
+  </view>
+
+  <view class="paper-card card">
+    <view class="paper">
+      <view class="paper__top">上 {{school.page.top === null ? '—' : school.page.top}} cm</view>
+      <view class="paper__middle">
+        <view class="paper__left">左<br />{{school.page.left === null ? '—' : school.page.left}}</view>
+        <view class="paper__content">
+          <text class="paper__content-title serif">正文区域</text>
+          <text class="paper__content-sub">A4 · {{school.page.size || 'A4'}}</text>
+          <view class="paper__line"></view>
+          <view class="paper__line paper__line--short"></view>
+          <view class="paper__line"></view>
+        </view>
+        <view class="paper__right">右<br />{{school.page.right === null ? '—' : school.page.right}}</view>
+      </view>
+      <view class="paper__bottom">下 {{school.page.bottom === null ? '—' : school.page.bottom}} cm</view>
+    </view>
+    <view class="paper-meta">
+      <view class="paper-meta__item">
+        <text class="paper-meta__label">页眉距</text>
+        <text class="paper-meta__value">{{school.page.header === null ? '未规定' : school.page.header + ' cm'}}</text>
+      </view>
+      <view class="paper-meta__item">
+        <text class="paper-meta__label">页脚距</text>
+        <text class="paper-meta__value">{{school.page.footer === null ? '未规定' : school.page.footer + ' cm'}}</text>
+      </view>
+      <view class="paper-meta__item">
+        <text class="paper-meta__label">装订线</text>
+        <text class="paper-meta__value">{{school.page.gutter === null ? '未规定' : school.page.gutter + ' cm'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <text class="section-title">正文规则</text>
+    <text wx:if="{{warnings.length}}" class="pill pill--amber">有缺口</text>
+  </view>
+
+  <view class="rules card">
+    <view wx:for="{{bodyRows}}" wx:key="label" class="rule-row">
+      <text class="rule-row__label">{{item.label}}</text>
+      <text class="rule-row__value {{item.missing ? 'rule-row__value--missing' : ''}}">{{item.value}}</text>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <text class="section-title">分级标题</text>
+    <text class="small muted">只在校方明确时展示</text>
+  </view>
+
+  <view wx:if="{{headings[0].exists || headings[1].exists || headings[2].exists}}" class="headings card">
+    <view wx:for="{{headings}}" wx:key="level" class="heading-row {{item.exists ? '' : 'heading-row--missing'}}">
+      <view class="heading-row__level serif">{{item.level}}</view>
+      <view class="heading-row__main">
+        <view class="heading-row__label">{{item.label}}</view>
+        <view wx:if="{{item.exists}}" class="heading-row__spec">{{item.font}} · {{item.size}} · {{item.bold}}</view>
+        <view wx:else class="heading-row__spec">该校未收录这一级标题的明确规则</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:else class="gap-card card">
+    <view class="gap-card__title">标题规则暂未收录</view>
+    <view class="gap-card__desc">这不代表学校没有要求，只代表公开文件里没有可逐字核对的明确参数。建议对照学校研究生院原文。</view>
+  </view>
+
+  <view wx:if="{{warnings.length}}" class="warnings card">
+    <view class="warnings__title">使用前请知道</view>
+    <view wx:for="{{warnings}}" wx:key="*this" class="warnings__item">
+      <text class="warnings__dot">·</text>
+      <text>{{item}}</text>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <text class="section-title">数据来源</text>
+  </view>
+
+  <view class="sources card">
+    <view wx:for="{{sources}}" wx:key="*this" class="source-row">
+      <text class="source-row__index">0{{index + 1}}</text>
+      <text class="source-row__text">{{item}}</text>
+    </view>
+    <view class="source-note">
+      只采用页边距、字号、行距等事实性参数；不转载、不打包学校模板文件。
+    </view>
+  </view>
+
+  <view class="footer-note">
+    规则有缺口时，体检报告会明确标“未判定”，不会拿近似值冒充。
+  </view>
+
+  <view class="bottom-bar">
+    <view class="bottom-bar__info">
+      <text class="bottom-bar__label">当前学校</text>
+      <text class="bottom-bar__name">{{school.name}}</text>
+    </view>
+    <button class="btn btn--red bottom-bar__btn" bindtap="startCheck">按该校标准体检</button>
+  </view>
+  </block>
+
+  <view wx:else class="empty-school card">
+    <view class="empty-school__mark serif">?</view>
+    <view class="empty-school__title">没有找到这所学校</view>
+    <view class="empty-school__desc">
+      链接可能已经失效，或学校不在 138 所规则库里。回学校库重新选一所，也可以直接按通用规则体检。
+    </view>
+    <button class="btn btn--red empty-school__btn" bindtap="goSchools">回学校库</button>
+    <button class="btn btn--ghost empty-school__btn" bindtap="goHome">回首页</button>
+  </view>
+</view>

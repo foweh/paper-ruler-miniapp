@@ -1,0 +1,151 @@
+<view class="page page--detail report-page">
+  <block wx:if="{{report}}">
+  <view wx:if="{{isDemo}}" class="demo-banner">
+    <text class="demo-banner__tag">示例</text>
+    <text>这是一份用故意排错的论文生成的报告，用来看效果。</text>
+  </view>
+
+  <view class="report-hero card card--dark">
+    <view class="row--between">
+      <text class="eyebrow report-hero__eyebrow">FORMAT REPORT</text>
+      <text class="report-hero__date">{{dateText}}</text>
+    </view>
+    <view class="report-hero__school serif">{{schoolName}}</view>
+    <view class="report-hero__file">{{fileName}}</view>
+
+    <view class="score-wrap">
+      <view class="score-ring" style="{{ringStyle}}">
+        <view class="score-inner">
+          <text class="score-num">{{report.score}}</text>
+          <text class="score-unit">分</text>
+        </view>
+      </view>
+      <view class="score-copy">
+        <view class="score-grade score-grade--{{gradeTone}}">{{gradeLabel}}</view>
+        <view class="score-headline">{{report.headline}}</view>
+        <view class="score-note">按 {{report.checks.length}} 项检查计算；未收录项不扣分。</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="summary">
+    <view class="summary__item summary__item--pass">
+      <text class="summary__num">{{summary.pass}}</text>
+      <text class="summary__label">通过</text>
+    </view>
+    <view class="summary__item summary__item--warn">
+      <text class="summary__num">{{summary.warn}}</text>
+      <text class="summary__label">注意</text>
+    </view>
+    <view class="summary__item summary__item--fail">
+      <text class="summary__num">{{summary.fail}}</text>
+      <text class="summary__label">偏差</text>
+    </view>
+    <view class="summary__item summary__item--skip">
+      <text class="summary__num">{{summary.skip}}</text>
+      <text class="summary__label">未判定</text>
+    </view>
+  </view>
+
+  <view wx:if="{{report.canFix}}" class="fix-card card">
+    <view class="row--between">
+      <view class="grow">
+        <view class="fix-card__title">修复版</view>
+        <view class="fix-card__desc">
+          {{report.downloadUrl ? '已按该校规则改好页面边距、纸张与正文样式。' : '这次只做了体检，没有生成修复版。'}}
+        </view>
+      </view>
+      <view class="fix-card__seal">DOCX</view>
+    </view>
+    <view wx:if="{{report.fixSummary}}" class="fix-card__changed">
+      <text wx:for="{{report.fixSummary.changed}}" wx:key="*this" class="fix-card__tag">{{item}}</text>
+    </view>
+    <button
+      wx:if="{{report.downloadUrl && !isDemo}}"
+      class="btn btn--red fix-card__btn"
+      disabled="{{downloading}}"
+      bindtap="downloadFixed"
+    >{{downloading ? '下载中…' : '下载并打开修复版'}}</button>
+    <button
+      wx:elif="{{!isDemo}}"
+      class="btn btn--ghost fix-card__btn"
+      bindtap="goCheck"
+    >重新体检并生成修复版</button>
+    <view wx:if="{{isDemo}}" class="fix-card__demo">示例报告不提供文件下载</view>
+    <view class="fix-card__note">修复范围：页面边距、纸张、正文字体/字号/行距。标题、页眉页码、目录需按下面清单人工确认。</view>
+  </view>
+
+  <view wx:if="{{dataNotice.length}}" class="notice card">
+    <view class="notice__title">这份报告的口径</view>
+    <view wx:for="{{dataNotice}}" wx:key="*this" class="notice__item">· {{item}}</view>
+    <view class="notice__meta">规则置信度：{{confidence.label}} · {{confidence.desc}}</view>
+  </view>
+
+  <view class="section-head">
+    <text class="section-title">逐项结果</text>
+    <view class="report-filters">
+      <text class="report-filter {{onlyIssues ? 'report-filter--active' : ''}}" data-key="issues" bindtap="setFilter">只看问题</text>
+      <text class="report-filter {{!onlyIssues ? 'report-filter--active' : ''}}" data-key="all" bindtap="setFilter">全部</text>
+    </view>
+  </view>
+
+  <view wx:if="{{groups.length}}" class="groups">
+    <view wx:for="{{groups}}" wx:key="name" class="group card">
+      <view class="group__head">
+        <text class="group__name">{{item.name}}</text>
+        <text class="group__count">{{item.count}} 项</text>
+      </view>
+      <view wx:for="{{item.checks}}" wx:key="id" wx:for-item="check" class="check-row">
+        <view class="check-row__top">
+          <text class="check-row__label">{{check.label}}</text>
+          <text class="pill pill--{{check.tone}}">{{check.statusLabel}}</text>
+        </view>
+        <view class="check-row__values">
+          <text class="check-row__actual">{{check.actualText}}</text>
+          <text class="check-row__arrow">→</text>
+          <text class="check-row__expected">{{check.expectedText}}</text>
+        </view>
+        <view wx:if="{{check.hint}}" class="check-row__hint">{{check.hint}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:else class="all-clear card">
+    <view class="all-clear__mark serif">✓</view>
+    <view class="all-clear__title">这一轮没有发现偏差</view>
+    <view class="all-clear__desc">已收录的页面、正文、标题项都通过了。提交前再按下面清单过一遍人工项。</view>
+  </view>
+
+  <view class="section-head">
+    <text class="section-title">人工确认清单</text>
+    <text class="small muted">机器替代不了</text>
+  </view>
+
+  <view class="manual card">
+    <view wx:for="{{manualChecks}}" wx:key="*this" class="manual__item">
+      <view class="manual__box"></view>
+      <text>{{item}}</text>
+    </view>
+  </view>
+
+  <view class="report-actions">
+    <button class="btn btn--ghost report-actions__btn" bindtap="goHome">回首页</button>
+    <button class="btn btn--primary report-actions__btn" bindtap="goCheck">再测一份</button>
+  </view>
+
+  <view class="footer-note">
+    报告只反映文档中能读取到的版面属性。<br />
+    扫描件、图片版、加密文档无法体检。
+  </view>
+  </block>
+
+  <view wx:else class="empty-report card">
+    <view class="empty-report__mark serif">Aa</view>
+    <view class="empty-report__title">这份报告打不开了</view>
+    <view class="empty-report__desc">
+      报告只保留最近 30 份完整缓存。换设备、清缓存或记录被清理后，需要重新体检一次。
+    </view>
+    <button class="btn btn--red empty-report__btn" bindtap="goCheck">重新体检</button>
+    <button class="btn btn--ghost empty-report__btn" bindtap="goHome">回首页</button>
+  </view>
+</view>
