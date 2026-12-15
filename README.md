@@ -39,6 +39,7 @@ npm run verify     # lint + test
 
 ```text
 paper-ruler-miniapp/
+├─ .github/workflows/ci.yml       # GitHub Actions：npm ci + verify
 ├─ package.json                  # 依赖、start/test/lint/verify
 ├─ project.config.json           # 微信开发者工具项目配置
 ├─ README.md
