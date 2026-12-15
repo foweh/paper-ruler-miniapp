@@ -1,5 +1,7 @@
 # 论文尺 · Paper Ruler
 
+[![CI](https://github.com/foweh/paper-ruler-miniapp/actions/workflows/ci.yml/badge.svg)](https://github.com/foweh/paper-ruler-miniapp/actions/workflows/ci.yml)
+
 一个只做「论文格式体检」的微信小程序：选学校 → 传 `.docx` → 拿到逐项偏差、修复建议和可下载的修复版。
 
 不做 AI 代写，不做降重，不做深度合成。只使用学校公开规范里的页边距、字号、行距、标题层级等事实性参数。
