@@ -1,0 +1,27 @@
+{
+  "name": "paper-ruler",
+  "version": "0.1.0",
+  "private": true,
+  "description": "论文尺 · 138 所高校学位论文格式体检小程序与服务端",
+  "type": "commonjs",
+  "main": "server/src/index.js",
+  "scripts": {
+    "start": "node server/src/index.js",
+    "dev": "node --watch server/src/index.js",
+    "test": "node --test server/test/*.test.js",
+    "lint": "node scripts/lint.js",
+    "verify": "npm run lint && npm test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "fast-xml-parser": "^4.5.1",
+    "helmet": "^8.0.0",
+    "multer": "^2.0.2"
+  }
+}

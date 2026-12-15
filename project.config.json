@@ -1,0 +1,26 @@
+{
+  "description": "论文尺 · 学位论文格式体检",
+  "packOptions": {
+    "ignore": [
+      { "type": "folder", "value": "server" },
+      { "type": "folder", "value": "docs" },
+      { "type": "folder", "value": "node_modules" }
+    ]
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "coverView": true,
+    "showShadowRootInWxmlPanel": true,
+    "compileHotReLoad": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.7.0",
+  "appid": "wx60a5c23d24e10401",
+  "projectname": "paper-ruler",
+  "miniprogramRoot": "miniprogram/",
+  "condition": {}
+}

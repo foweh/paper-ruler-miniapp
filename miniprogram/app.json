@@ -1,0 +1,22 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/schools/index",
+    "pages/school/index",
+    "pages/check/index",
+    "pages/report/index",
+    "pages/mine/index",
+    "pages/member/index",
+    "pages/survey/index"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#F4F1EA",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "论文尺",
+    "backgroundColor": "#F4F1EA",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}
