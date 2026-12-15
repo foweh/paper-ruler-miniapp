@@ -178,6 +178,7 @@ npm run verify → lint ok（66 files / 8 pages）+ 14 passed / 0 failed
 - 修复版以 UUID 命名，30 分钟 TTL，5 分钟清理定时器。
 - 限流：`/api/check` 每 10 分钟 30 次；上传 15MB、单文件。
 - 仓库不含密钥；`lint.js` 会扫描 `sk-`、`ghp_`、硬编码 `api_key` 等模式。
+- 测试样例已匿名化，不含真实姓名、学号或论文正文。
 - 不收集用户身份信息；调查答案、异常记录只存本机 storage。
 
 ## License
